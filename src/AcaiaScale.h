@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <vector>
+#include "Elapsed.h"
 
 // BLE driver for Acaia scales (Lunar, Pearl S, Pyxis, ...).
 // Runs its own FreeRTOS task: scanning, connecting, heartbeat and
@@ -51,7 +52,9 @@ class AcaiaScale {
   int   battery() const { return battery_; }   // -1 = unknown
   uint32_t lastPacketMs() const { return lastPacketMs_; }
   // Connected and weight readings are arriving (the Lunar sends ~10 per second).
-  bool  weightFresh() const { return connected() && millis() - weightMs_ < 1500; }
+  bool  weightFresh() const {
+    return connected() && elapsedMs(millis(), weightMs_) < 1500;
+  }
 
   // Internal (called from BLE callbacks)
   void onNotify(const uint8_t* data, size_t len);

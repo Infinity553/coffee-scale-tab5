@@ -1,5 +1,6 @@
 #include "Brew.h"
 #include "AcaiaScale.h"
+#include "Elapsed.h"
 #include "Recipes.h"
 #include "Settings.h"
 #if __has_include(<esp_heap_caps.h>)
@@ -31,7 +32,7 @@ void Brew::begin() {
 
 float Brew::timerSeconds(uint32_t ms) const {
   float t = timerAccum_;
-  if (timerRunning_) t += (ms - timerStartMs_) / 1000.0f;
+  if (timerRunning_) t += elapsedMs(ms, timerStartMs_) / 1000.0f;
   return t;
 }
 
@@ -184,7 +185,8 @@ void Brew::onWeight(float w, uint32_t ms) {
       break;
 
     case BrewState::Running: {
-      uint32_t runMs = ms - runStartMs_;
+      // The run may have been started by hand just after this reading was taken
+      uint32_t runMs = elapsedMs(ms, runStartMs_);
       if (cupCheck_) {
         if (runMs > CUP_CHECK_MS) {
           cupCheck_ = false;

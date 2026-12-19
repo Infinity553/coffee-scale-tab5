@@ -287,6 +287,18 @@ HOMEBREW_PREFIX=$(brew --prefix) pio run -e native && .pio/build/native/program
 | `SIM_TAP=x,y@sec;…` | tap at logical coordinates after *sec* seconds |
 | `SIM_SNAPS=5,20,46` | save PNG screenshots to `sim/out/` at those seconds, then exit |
 
+### Tests
+
+```bash
+pio test -e test
+```
+
+The tests run on your computer, without a Tab5 or a scale:
+
+| Suite | Covers |
+|-------|--------|
+| `test/test_brew` | auto tare, automatic start and stop, flow, dosing, readings that arrive out of order |
+
 ### Web UI preview
 
 ```bash
@@ -320,6 +332,7 @@ The preview server answers the same API as the Tab5, using the simulated SD card
 | `src/Theme.*` | Colour schemes (Roast, Racer) |
 | `web/index.html` | The web UI (single file, gzipped into the firmware by `tools/embed_web.py`) |
 | `sim/` | Desktop simulator (SDL2) with a simulated scale |
+| `test/` | Unit tests that run on the computer |
 | `tools/` | Web preview server, C6 updater, build scripts |
 
 ### Web API

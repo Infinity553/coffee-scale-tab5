@@ -413,17 +413,17 @@ void AcaiaScale::taskLoop() {
       sendMessage(MSG_HEARTBEAT, hb, sizeof(hb));
       lastHeartbeat = now;
     }
-    uint32_t noWeight = now - weightMs_;
+    uint32_t noWeight = elapsedMs(now, weightMs_);   // a reading may arrive right now
     bool gotWeight = weightMs_ != connectedMs_;
     if (noWeight > LINK_DEAD_MS) {
       Serial.printf("[BLE] no weight for %lu s (last packet %lu ms ago, %d re-idents), reconnecting\n",
-                    (unsigned long)(noWeight / 1000), (unsigned long)(now - lastPacketMs_), reidents_);
+                    (unsigned long)(noWeight / 1000), (unsigned long)elapsedMs(now, lastPacketMs_), reidents_);
       client->disconnect();
       linkLost_ = true;
     } else if (now - lastIdent > (gotWeight ? REIDENT_MS : FIRST_WEIGHT_MS) &&
                noWeight > (gotWeight ? REIDENT_MS : FIRST_WEIGHT_MS)) {
       Serial.printf("[BLE] no weight for %lu ms (last packet %lu ms ago), sending ident again\n",
-                    (unsigned long)noWeight, (unsigned long)(now - lastPacketMs_));
+                    (unsigned long)noWeight, (unsigned long)elapsedMs(now, lastPacketMs_));
       sendIdent();
       lastIdent = now;
       reidents_++;

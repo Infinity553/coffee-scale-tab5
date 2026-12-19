@@ -32,7 +32,7 @@ void AcaiaScale::setTarget(const String&) {}
 void AcaiaScale::startDiscovery() { discoveryMode_ = true; state_ = ScaleState::Discovering; }
 void AcaiaScale::stopDiscovery() { discoveryMode_ = false; }
 std::vector<FoundScale> AcaiaScale::discovered() {
-  return {{"LUNAR-2B41", "c4:de:e2:19:2b:41", -58}, {"PEARLS-0A17", "d0:31:7a:55:0a:17", -77}};
+  return {{"LUNAR-2B41", "c4:de:e2:19:2b:41", -58}, {"PEARLS-0A17", "d0:31:7a:55:0a:17", -77}, {"BOOKOO_SC U", "e8:6b:ea:10:4c:02", -64}};
 }
 void AcaiaScale::tare() { tareOffset = rawWeight((millis() - t0) / 1000.0f); }
 void AcaiaScale::startTimer() {}

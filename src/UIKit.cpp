@@ -3,6 +3,7 @@
 #include "AcaiaScale.h"
 #include "Battery.h"
 #include "Blit.h"
+#include "PlotAxis.h"
 #include "Recipes.h"
 #include "Settings.h"
 
@@ -544,7 +545,7 @@ void drawPlotArea(int px, int py, int pw, int ph, const BrewSample* s, int n, fl
   float tEnd = n ? s[n - 1].t : 0;
   float gEnd = gn ? g[gn - 1].t : 0;
   float tNeed = max(30.0f, max(tEnd * 1.08f + 2, gEnd * 1.04f));
-  float tStep = tNeed <= 40 ? 5 : tNeed <= 80 ? 10 : tNeed <= 160 ? 20 : tNeed <= 360 ? 60 : 120;
+  float tStep = plotTimeStep(tNeed);
   float tMax = ceilf(tNeed / tStep) * tStep;
 
   float gMaxW = 0;

@@ -1,7 +1,8 @@
-# Coffee Scale Display for M5Stack Tab5 + Acaia
+# Coffee Scale Display for M5Stack Tab5 + Acaia / BOOKOO
 
 Turns an **M5Stack Tab5** (ESP32‑P4, 5" 1280×720 touch screen) into a big, fast espresso
-display and shot journal for an **Acaia Lunar**. Pearl S, Pyxis and other Acaia scales work too.
+display and shot journal for an **Acaia Lunar** or a **BOOKOO Themis Ultra**. Pearl S, Pyxis and
+other Acaia scales work too.
 It connects to the scale over Bluetooth and shows the live weight, flow and an extraction plot.
 It times every shot, saves it to a microSD card and helps you dial in your grinder. A built-in
 web page lets you browse and download every shot from your phone or computer.
@@ -86,7 +87,7 @@ web page lets you browse and download every shot from your phone or computer.
 | | |
 |---|---|
 | **Display** | [M5Stack Tab5](https://docs.m5stack.com/en/core/Tab5) (ESP32‑P4 with an ESP32‑C6 radio chip). The optional battery pack is supported. |
-| **Scale** | Acaia Lunar (2021 and older models), Pearl / Pearl S, Pyxis, or another Acaia scale with Bluetooth |
+| **Scale** | Acaia Lunar (2021 and older models), Pearl / Pearl S, Pyxis, or another Acaia scale with Bluetooth; or a BOOKOO Themis Ultra (tested with firmware v3 and v4). The Tab5 detects the brand by itself. |
 | **microSD card** | Optional, FAT32. It is needed for the shot history and SD backups; everything else works without it. |
 | **USB‑C cable** | For the first installation. Later updates can go over Wi‑Fi. |
 
@@ -149,9 +150,9 @@ address of that file. Afterwards, flash the main firmware again
 
 ### 5. First-time setup
 
-1. Switch on the scale. Make sure the Acaia app isn't connected to it, because a scale only
-   accepts one connection.
-2. The setup wizard on the Tab5 lists nearby Acaia scales. Pick yours, or choose *Use any Acaia*.
+1. Switch on the scale. Make sure the Acaia or BOOKOO app isn't connected to it, because a scale
+   only accepts one connection.
+2. The setup wizard on the Tab5 lists nearby scales. Pick yours, or choose *Use any scale*.
 3. Choose your brewing preferences (auto tare, auto start and stop timer) and a colour scheme.
    Tap *Finish*.
 
@@ -177,7 +178,7 @@ restarts within its first 30 seconds, the Tab5 goes back to the previous version
 
 ```mermaid
 flowchart LR
-    S["Acaia scale"] -- "Bluetooth LE<br/>weight ~10× per s" --> C6["ESP32-C6<br/>radio chip"]
+    S["Acaia / BOOKOO scale"] -- "Bluetooth LE<br/>weight ~10× per s" --> C6["ESP32-C6<br/>radio chip"]
     C6 -- "SDIO<br/>(ESP-Hosted)" --> P4["ESP32-P4<br/>(this firmware)"]
     P4 --> D["Touch display<br/>1280×720"]
     P4 --> SD[("microSD<br/>shot history")]
@@ -185,10 +186,11 @@ flowchart LR
 ```
 
 - **Scale connection**: the Tab5's main processor (ESP32‑P4) has no radio of its own. It talks to
-  the scale through the ESP32‑C6 radio chip using Espressif's *ESP‑Hosted* firmware. The firmware
-  identifies itself to the scale with the Acaia protocol, subscribes to weight, battery and timer
-  events, and sends a heartbeat every few seconds. If weight readings stop, it re‑subscribes
-  first, then reconnects.
+  the scale through the ESP32‑C6 radio chip using Espressif's *ESP‑Hosted* firmware. The
+  protocol is picked from the Bluetooth services the scale offers. With an Acaia, the firmware
+  identifies itself, subscribes to weight, battery and timer events, and sends a heartbeat every few
+  seconds. A BOOKOO sends its weight as soon as notifications are switched on and needs no heartbeat.
+  If weight readings stop, the firmware re‑subscribes first, then reconnects.
 - **Shot detection**: every weight reading goes through the shot logic (`src/Brew.cpp`):
   1. A sudden jump while the weight is stable is a cup being placed, which triggers auto tare.
   2. When the weight rises past the recipe's start threshold, the plot and timer start.
@@ -236,13 +238,19 @@ flowchart LR
 
 ## Troubleshooting
 
-- **No scale found**: check that the Acaia app isn't connected to the scale. Then check the C6
+- **No scale found**: check that the Acaia or BOOKOO app isn't connected to the scale. Then check the C6
   firmware version in the boot log (see [step 4](#4-check-the-radio-chip-once)). If the C6 runs
   any other version, including a newer one, Wi‑Fi may still work but Bluetooth won't start
   (`esp_hosted_bt_controller_init failed`).
 - **Connected, but the weight doesn't change**: the display shows *NO DATA FROM SCALE* and an amber
   dot. It asks the scale for weight again after 1.5–3 s and reconnects after 10 s without readings.
   The log shows `[BLE] no weight for ...`.
+- **BOOKOO Themis Ultra**: use the scale's plain weight mode. Its automatic modes tare and start by
+  themselves and can get in the way of the Tab5's auto tare and timer. The scale's own timer only
+  follows the Tab5 in its timing and ratio modes; the timer on the Tab5 always works. The scale still
+  switches itself off after the time set in the BOOKOO app. Switch it on again and the Tab5 reconnects.
+- **BOOKOO is found once, then stays on *Waiting for scale***: the firmware was built without the
+  Bluetooth fix in `tools/patch_ble_mtu.py`. The build prints `patch_ble_mtu: ...` when it is in place.
 - **Wi‑Fi connected, but the web page doesn't load**: the log should show
   `[WiFi] connected to ... power save off`. Wi‑Fi power save is switched off, because in power save
   the C6 picked up traffic for the Tab5 only now and then. The Tab5 also pings its router every
@@ -287,6 +295,19 @@ HOMEBREW_PREFIX=$(brew --prefix) pio run -e native && .pio/build/native/program
 | `SIM_TAP=x,y@sec;…` | tap at logical coordinates after *sec* seconds |
 | `SIM_SNAPS=5,20,46` | save PNG screenshots to `sim/out/` at those seconds, then exit |
 
+### Tests
+
+```bash
+pio test -e test
+```
+
+The tests run on your computer, without a Tab5 or a scale:
+
+| Suite | Covers |
+|-------|--------|
+| `test/test_bookoo` | BOOKOO frames (including recorded ones), damaged or split data, commands |
+| `test/test_brew` | auto tare, automatic start and stop, flow, dosing, readings that arrive out of order |
+
 ### Web UI preview
 
 ```bash
@@ -301,7 +322,8 @@ The preview server answers the same API as the Tab5, using the simulated SD card
 
 | File | Purpose |
 |------|---------|
-| `src/AcaiaScale.*` | BLE driver: scan, connect, Acaia protocol, heartbeat, weight watchdog, auto reconnect (own task) |
+| `src/AcaiaScale.*` | BLE driver for all scales: scan, connect, Acaia protocol, heartbeat, weight watchdog, auto reconnect (own task) |
+| `src/Bookoo.*` | BOOKOO Themis Ultra protocol: weight frames and commands |
 | `src/Brew.*` | Shot logic: stability, flow, auto tare, auto start/stop, dosing, drip learning, flow guide |
 | `src/Recipes.*` | Recipes: dose, ratio, time window, flow band, stop delay, threshold, pour‑over stages |
 | `src/DialIn.*` | Dial-in assistant: advice rules and the learned grind/time model |
@@ -320,6 +342,7 @@ The preview server answers the same API as the Tab5, using the simulated SD card
 | `src/Theme.*` | Colour schemes (Roast, Racer) |
 | `web/index.html` | The web UI (single file, gzipped into the firmware by `tools/embed_web.py`) |
 | `sim/` | Desktop simulator (SDL2) with a simulated scale |
+| `test/` | Unit tests that run on the computer |
 | `tools/` | Web preview server, C6 updater, build scripts |
 
 ### Web API
@@ -343,16 +366,38 @@ timer and key events), then a heartbeat (type 0x00) every 2.75 s. Weight arrives
 24‑bit value, a decimal exponent and a sign bit. Newer scales use service `49535343‑fe7d‑…`; older
 ones use `0x1820` / characteristic `0x2A80`. Both are supported.
 
+### BOOKOO protocol notes
+
+The scale advertises as `BOOKOO…`. Service `0x0FFE` has a characteristic for weight
+notifications (`0xFF11`) and one for commands (`0xFF12`). The last byte of every message is the XOR
+of all bytes before it.
+
+- **Commands** are `03 0A <cmd> <d1> <d2> <xor>`. The display uses `01` (tare) and `04`, `05`, `06`
+  (timer start, stop, reset).
+- **Weight** comes about ten times per second in 20 bytes: `03 0B`, timer in ms (3 bytes), unit,
+  sign (`+`/`-`), grams × 100 (3 bytes), flow sign, flow × 100 (2 bytes), battery %, standby time
+  (2 bytes), beep level, flow smoothing, `00`, XOR. Multi‑byte values are big endian. Frames with a
+  wrong checksum are dropped.
+
+BOOKOO documents the same weight frame and these commands for scale firmware v3 and v4, and both
+have been tested.
+
+The scale starts the Bluetooth MTU exchange itself, which the BLE client in Arduino‑ESP32 3.3.7
+mistakes for a failed connection. `tools/patch_ble_mtu.py` applies the
+[upstream fix](https://github.com/espressif/arduino-esp32/pull/13111) to the installed framework
+before each build. It can go once the project uses a version that includes the fix.
+
 ## Acknowledgements and disclaimer
 
 - The Acaia protocol details are based on community reverse‑engineering work, in particular
   [pyacaia](https://github.com/lucapinello/pyacaia).
+- The BOOKOO protocol is [published by BOOKOO](https://github.com/BooKooCode/OpenSource).
 - Built with [M5Unified / M5GFX](https://github.com/m5stack/M5Unified),
   [ArduinoJson](https://arduinojson.org/) and the
   [pioarduino](https://github.com/pioarduino/platform-espressif32) Arduino‑ESP32 platform.
 
-This is an independent hobby project. It is not affiliated with or endorsed by Acaia, M5Stack,
-Espressif or Sanremo. All product names and trademarks belong to their owners. Use it at your
+This is an independent hobby project. It is not affiliated with or endorsed by Acaia, BOOKOO,
+M5Stack, Espressif or Sanremo. All product names and trademarks belong to their owners. Use it at your
 own risk.
 
 ## License

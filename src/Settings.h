@@ -9,7 +9,7 @@ enum WifiMode : uint8_t { WIFI_HOME = 0, WIFI_HOTSPOT = 1 };
 
 struct Settings {
   bool     configured     = false;  // first-run setup completed
-  String   scaleAddress;            // BLE MAC of the paired scale ("" = any Acaia)
+  String   scaleAddress;            // BLE MAC of the paired scale ("" = any supported scale)
   String   scaleName;
   bool     autoTare       = true;
   bool     autoStart      = true;   // start shot timer when weight starts rising

@@ -127,7 +127,7 @@ void drawSettings() {
   // scale
   y += 4;
   text("SCALE", rx + 28, y, F_LABEL, MUTED);
-  String nm = settings.scaleName.length() ? settings.scaleName : String("Any Acaia scale");
+  String nm = settings.scaleName.length() ? settings.scaleName : String("Any supported scale");
   text(nm.c_str(), rx + 120, y, F_LABEL, TEXT);
   y += 30;
   String ad = settings.scaleAddress.length() ? settings.scaleAddress : String("first one found");
@@ -156,7 +156,7 @@ void drawWelcome() {
   canvas.fillSmoothCircle(W / 2, 210, 96, SURFACE2);
   iconCup(W / 2 - 6, 230, 44, ACCENT, SURFACE2);
   text("Welcome", W / 2, 370, F_TITLE, TEXT, textdatum_t::middle_center);
-  text("Your Tab5 becomes a display for your Acaia Lunar.", W / 2, 430, F_BODYL, MUTED,
+  text("Your Tab5 becomes a display for your Acaia or BOOKOO scale.", W / 2, 430, F_BODYL, MUTED,
        textdatum_t::middle_center);
   text("Switch on the scale and keep it close, then tap Continue.", W / 2, 474, F_BODYL, MUTED,
        textdatum_t::middle_center);
@@ -320,7 +320,7 @@ void drawScan(bool setupMode) {
     topBar("Choose scale", Screen::Settings);
     if (currentScreen() != Screen::Scan) { scale.stopDiscovery(); return; }
   }
-  text("Searching for Acaia scales...", W / 2, setupMode ? 124 : 120, F_BODY, MUTED,
+  text("Searching for scales...", W / 2, setupMode ? 124 : 120, F_BODY, MUTED,
        textdatum_t::middle_center);
 
   const int lx = 260, lw = 760, ly = 160, rh = 84;
@@ -362,7 +362,7 @@ void drawScan(bool setupMode) {
       scale.stopDiscovery();
       setScreen(Screen::SetupWelcome);
     }
-    if (button(lx + 236, by, 268, bh, "Use any Acaia", Btn::Secondary)) {
+    if (button(lx + 236, by, 268, bh, "Use any scale", Btn::Secondary)) {
       finishSelection("", "");
       setScreen(Screen::SetupPrefs);
     }
@@ -372,7 +372,7 @@ void drawScan(bool setupMode) {
     }
     stepDots(1, 3);
   } else {
-    if (button(lx, by, 300, bh, "Use any Acaia", Btn::Secondary)) {
+    if (button(lx, by, 300, bh, "Use any scale", Btn::Secondary)) {
       finishSelection("", "");
       setScreen(Screen::Settings);
     }

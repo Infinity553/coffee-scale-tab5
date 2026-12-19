@@ -142,7 +142,7 @@ static void drawWeightCard() {
   };
 
   if (!conn) {
-    text("Switch on your Acaia scale", wx + ww / 2, by + 6, F_BODY, MUTED, textdatum_t::middle_center);
+    text("Switch on your scale", wx + ww / 2, by + 6, F_BODY, MUTED, textdatum_t::middle_center);
     return;
   }
   if (dosing) {
